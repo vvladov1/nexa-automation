@@ -1,0 +1,82 @@
+name: Playwright safe suite
+
+# Runs only the safe default suite: guest, stateless cart and promotion-code
+# specs against the shared NexaCart training environment (Chromium only).
+# No secrets, no sign-in, no checkout, no payment, no admin, no API or database access.
+# See CLAUDE.md sections 3 and 6 and automation/AUTOMATION-BACKLOG.md.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One run at a time for the whole repository: the training environment is shared.
+concurrency:
+  group: nexacart-shared-training-env
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  safe-suite:
+    name: Safe default suite (Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: automation
+    env:
+      CI: 'true'
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: automation/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      # Allowlist: only backlog items with status Automated that are guest and stateless.
+      # Add a spec here only after checking it against CLAUDE.md section 3.5.
+      # S-10 fails until product defect DEF-001 is fixed (expected total EUR 202.45).
+      - name: Run safe default suite
+        run: >-
+          npx playwright test
+          tests/s-01-cart-count-subtotal.spec.ts
+          tests/s-04-guest-welcome10.spec.ts
+          tests/s-10-welcome10-half-cent.spec.ts
+          --project=chromium --workers=1
+
+      - name: Upload HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: automation/results/html-report/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            automation/results/results.json
+            automation/results/test-output/
+          if-no-files-found: warn
+          retention-days: 14
