@@ -60,7 +60,7 @@ Each role is called by its agent type (`test-analyst`, `ui-explorer`, `automatio
 6. **Checkout stops at the Review step.** Never select "Continue to payment" [DEC D-25].
 7. **Account.** Signed-in work uses `trainee03@nexacart.test` only [DEC D-28]. The password is read from the environment variable `NEXACART_TRAINEE_PASSWORD`; never write it into code, handoff files or logs.
 8. **Chromium only** [DEC D-16]. Base URL `https://nexacart.automationaid.eu/`.
-9. **No Git configuration** is changed by any role.
+9. **No Git configuration** is changed by any role. Only the Orchestrator commits and pushes, and only when the user asks.
 
 ## 4. Rules from the user
 
@@ -108,11 +108,27 @@ Sources: `automation/handoffs/S-01`, `S-04`, `S-10` `02-discovery.md`.
 5. **Expected failures.** Discount and total checks use `expect.soft`, so both are reported and cleanup still runs. Cleanup removes the code first, then the lines (keeps B-05 out of the run).
 6. **Observations** found by any role stay in that scenario's `05-report.md` only; they are not sent to the Product Owner (user decision, 2026-12-13).
 
-## 8. Current state
+## 8. Repository and CI
 
-The status of every item is in `automation/AUTOMATION-BACKLOG.md`. Each role's work is in `automation/AUTOMATION-RUN-LOG.md`. The session summary and open questions are in `HANDOVER.md`.
+| Item | Value |
+|---|---|
+| Remote | `origin` → https://github.com/vvladov1/nexa-automation.git (private) |
+| Default branch | `main` |
+| Commit author | `vvladov1 <vvladov1@users.noreply.github.com>`, set for this repository only |
+| Sign-in | Git Credential Manager has a saved GitHub sign-in. The GitHub CLI is **not** installed; to open a pull request, use the GitHub REST API with the token from `git credential fill`, never printed or stored |
+| CI workflow | `.github/workflows/playwright.yml`, "Playwright safe suite": pull requests to main, pushes to main, manual dispatch; Node LTS, `npm ci`, Chromium, `tsc --noEmit`, then the allowlisted specs with `--project=chromium --workers=1`; uploads `playwright-report` and `test-results` even on failure (14 days); one run at a time (`nexacart-shared-training-env`); `contents: read`; no secrets |
 
-## 9. Documents
+Rules:
+1. Work on a feature branch, push it, and open a pull request. **Never merge a pull request**: the user merges.
+2. **CI allowlist.** A spec runs in CI only after it is added to the list in the workflow's "Run safe default suite" step. Add only Automated specs that are guest and stateless (section 3.5). Signed-in, checkout, stateful, admin or instructor-controlled specs stay out.
+3. **CI is expected to be red** while DEF-001 is open: S-10 fails on the total (user decision, 2026-12-13). Any other failure is new and must be analysed.
+4. `.gitignore` keeps out secrets, `node_modules/`, reports, results, traces, screenshots, copied run evidence and browser state. Check `git status` before every commit.
+
+## 9. Current state
+
+The status of every item is in `automation/AUTOMATION-BACKLOG.md`. Each role's work is in `automation/AUTOMATION-RUN-LOG.md`. The session summary and open questions are in `HANDOVER.md`: a new session starts there.
+
+## 10. Documents
 
 - Documents in `artifacts/refined/` are .md plus a generated .html: after changing `requirements/DECISIONS.md`, run `sh tools/build.sh`.
 - Session state for the next person or session: `HANDOVER.md`.
