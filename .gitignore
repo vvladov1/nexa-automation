@@ -1,0 +1,46 @@
+# --- Secrets and local settings ---
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+.claude/settings.local.json
+
+# --- Dependencies ---
+node_modules/
+
+# --- Playwright output: reports, test results, traces ---
+automation/results/
+playwright-report/
+test-results/
+blob-report/
+*.zip
+trace/
+
+# --- Copied run evidence (traces, results.json, failure screenshots, page snapshots) ---
+automation/handoffs/*/evidence/run/
+automation/handoffs/*/evidence/run-*/
+
+# --- Screenshots and videos ---
+*.png
+*.jpg
+*.jpeg
+*.webm
+*.mp4
+
+# --- Browser state and MCP browser session files ---
+.playwright-mcp/
+.auth/
+playwright/.auth/
+storageState*.json
+*storage-state*.json
+
+# --- Build and editor leftovers ---
+*.tsbuildinfo
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
