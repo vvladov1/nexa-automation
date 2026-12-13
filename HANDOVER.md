@@ -46,7 +46,8 @@ Backlog: Automated 3, Ready 3 (S-13 → S-14 → S-03), Needs browser discovery 
 - **Waiting for the user** (from `automation/handoffs/S-10/05-report.md` section 4):
   - **Q1 DEF-001:** a) user reviews and sends it (proposed); b) keep as draft until S-13; c) keep in workspace only.
   - **Q2 Stock:** a) ask the instructor before S-02 (proposed); b) accept the shown stock; c) hold S-02.
-  - **Q3 S-10 stays red:** a) leave as it is (proposed); b) add a DEF-001 annotation; c) `test.fail()` (not proposed).
+- **Decided:** Q3, option a: S-10 stays red, in CI too, until DEF-001 is fixed. DEF-001 now records the CI run as its 4th reproduction (4 of 4, Windows and Linux).
+- **CI:** `.github/workflows/playwright.yml` runs the allowlisted safe suite (S-01, S-04, S-10; guest, Chromium, 1 worker) on pull requests to main, pushes to main and manual dispatch. It is on branch `ci/playwright-safe-suite`, in pull request https://github.com/vvladov1/nexa-automation/pull/1, which is **not merged** (never merge it without the user). A new safe spec runs in CI only after it is added to the workflow's list.
 - **Environment change:** since about 12:56 UTC every in-stock product shows TTD stock + 100 (e.g. Orbit 105, Luma 112). S-01 and S-04 saw the TTD values. This affects S-02, C-10, and S-11's Deferred reason.
 - **Still open from earlier:** B-01 (Product Owner has not confirmed D-17 to D-26) and B-03 to B-12, in `artifacts/refined/test-analysis.md` section 3.
 - **Blocked:** category codes and "no eligible products" (D-15).
